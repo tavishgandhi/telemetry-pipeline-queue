@@ -1,0 +1,127 @@
+basePath: /api/v1
+definitions:
+  models.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  models.GPU:
+    properties:
+      device:
+        type: string
+      hostname:
+        type: string
+      id:
+        type: string
+      model_name:
+        type: string
+      processed_timestamp:
+        type: string
+      uuid:
+        type: string
+    type: object
+  models.Telemetry:
+    properties:
+      container:
+        type: string
+      device:
+        type: string
+      gpu_id:
+        type: string
+      hostname:
+        type: string
+      id:
+        type: integer
+      labels_raw:
+        type: string
+      metric_name:
+        type: string
+      model_name:
+        type: string
+      namespace:
+        type: string
+      pod:
+        type: string
+      processed_timestamp:
+        type: string
+      timestamp:
+        type: string
+      uuid:
+        type: string
+      value:
+        type: number
+    type: object
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: A REST API server for querying GPU telemetry data from MySQL database
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: GPU Telemetry API
+  version: "1.0"
+paths:
+  /gpus:
+    get:
+      consumes:
+      - application/json
+      description: Get all GPUs with their latest telemetry data, grouped by GPU ID
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.GPU'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: List all GPUs
+      tags:
+      - gpus
+  /gpus/{id}/telemetry:
+    get:
+      consumes:
+      - application/json
+      description: Get telemetry data for a specific GPU with optional time filtering
+      parameters:
+      - description: GPU ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Start time filter (RFC3339 format)
+        in: query
+        name: start_time
+        type: string
+      - description: End time filter (RFC3339 format)
+        in: query
+        name: end_time
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Telemetry'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Get telemetry data for a specific GPU
+      tags:
+      - gpus
+swagger: "2.0"

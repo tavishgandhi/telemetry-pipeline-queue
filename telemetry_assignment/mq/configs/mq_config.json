@@ -1,0 +1,8 @@
+{
+  "addr": ":8080",
+  "batch_size": 10,
+  "batch_interval": "10s",
+  "delivery_interval": "5s",
+  "retry_timeout": "5s",
+  "workers": 5
+}

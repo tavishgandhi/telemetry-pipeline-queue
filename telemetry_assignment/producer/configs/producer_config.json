@@ -1,0 +1,7 @@
+{
+  "streamer_id": "producer-1",
+  "csv_file": "./data/cisco_telemetry.csv",
+  "mq_endpoint": "http://localhost:8080",
+  "interval": "10s",
+  "topic": "telemetry"
+}

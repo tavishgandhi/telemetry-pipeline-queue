@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mq
+  labels:
+    app: mq
+    component: messagequeue
+spec:
+  serviceName: "mq-headless"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mq
+  template:
+    metadata:
+      labels:
+        app: mq
+        component: messagequeue
+    spec:
+      containers:
+      - name: mq
+        image: mq-app:latest
+        imagePullPolicy: Never
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        env:
+        - name: PORT
+          value: "8080"
+        - name: MQ_ADDR
+          value: ":8080"
+        - name: MQ_BATCH_SIZE
+          value: "10"
+        - name: MQ_BATCH_INTERVAL
+          value: "2s"
+        - name: MQ_DELIVERY_INTERVAL
+          value: "2s"
+        - name: MQ_WORKERS
+          value: "5"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "200m"
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: false
+          capabilities:
+            drop:
+            - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mq-headless
+  labels:
+    app: mq
+    component: messagequeue
+spec:
+  selector:
+    app: mq
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: 8080
+  clusterIP: None
